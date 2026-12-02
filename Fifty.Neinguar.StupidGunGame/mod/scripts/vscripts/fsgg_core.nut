@@ -132,12 +132,12 @@ void function FSGG_Init() {
 	command.Callback = FSGG_CommandCallback_SetTag
 	FSCC_RegisterCommand( "SetTag", command )
 
-  command.m_UsageUser = "tag"
+  command.m_UsageUser = "tag <player name> <tag>"
 	command.m_UsageAdmin = ""
 	command.m_Description = "Set the tag of a user"
 	command.m_Group = "SGG"
 	command.m_Abbreviations = []
-	command.PlayerCanUse = null
+	command.PlayerCanUse = FSA_IsAdmin
 	command.Callback = FSGG_CommandCallback_Tag
 	FSCC_RegisterCommand( "tag", command )
 
@@ -146,7 +146,7 @@ void function FSGG_Init() {
 	command.m_Description = "Turn Pulse blade on or off"
 	command.m_Group = "SGG"
 	command.m_Abbreviations = []
-	command.PlayerCanUse = FSA_IsAdmin 
+	command.PlayerCanUse = FSA_IsAdmin
 	command.Callback = FSGG_CommandCallback_GNS
 	FSCC_RegisterCommand( "gns", command )
 }
@@ -165,8 +165,8 @@ void function OnClientConnectedAddhardmode(entity player) {
 
 void function AddTagToPlayer( entity player )
 {
-    // if( player.GetUID() in playerTags )
-    //   SetPlayerTag( player, expect string( playerTags[ player.GetUID() ] ) )
+    if( player.GetUID() in playerTags )
+      SetPlayerTag( player, expect string( playerTags[ player.GetUID() ] ) )
 }
 
 void function FSCC_CommandCallback_ServerBroadcast(entity player, array<string> args){
@@ -345,10 +345,10 @@ void function FSGG_CommandCallback_GNS(entity player, array<string> args)
     FSU_PrivateChatMessage(player, "Need argument 1 or 0 to en-/disable pulse blade")
   }
   if(args[0] == "0"||args[0] == "off"||args[0] == "Off")
-    gnsOn = false 
+    gnsOn = false
   if(args[0] == "1"||args[0] == "On"||args[0] == "on")
-    gnsOn = true 
-  
+    gnsOn = true
+
   foreach(entity playerInArray in GetPlayerArray())
     UpdateLoadout(playerInArray)
 
@@ -357,12 +357,52 @@ void function FSGG_CommandCallback_GNS(entity player, array<string> args)
 
 void function FSGG_CommandCallback_Tag(entity player, array<string> args)
 {
-  FSU_PrivateChatMessage( player, "Tags are currently unavailable due to Northstar being run without structure. I hate it as much as you do!")
+  if(args.len() != 2){
+    FSU_PrivateChatMessage(player, "Wrong format, !tag <player name> <tag>")
+    return
+  }
+  entity target = FSA_GetPlayerEntityByName(args[0])
+  if(target == null){
+    FSU_PrivateChatMessage(player, "Player not found")
+    return
+  }
+  if(args[1].len()>6){
+    FSU_PrivateChatMessage(player, "tag is too long")
+    return
+  }
+  string tagLower = args[1].tolower()
+
+    if( bannedWords.find(tagLower) != -1 )
+    {
+      FSU_PrivateChatMessage(player, "Tag contains a banned word")
+      return
+    }
+  playerTags[target.GetUID()] <- args[1]
+  NSSaveJSONFile( FILE_TAG, playerTags )
+  SetPlayerTag(target, args[1])
+  FSU_PrivateChatMessage(player, "Successfully set tag for "+target.GetPlayerName())
 }
 
 void function FSGG_CommandCallback_SetTag(entity player, array<string> args)
 {
- FSU_PrivateChatMessage( player, "Tags are currently unavailable due to Northstar being run without structure. I hate it as much as you do!")
+ if(args.len() == 0 ){
+    FSU_PrivateChatMessage(player, "You need a tag to set a tag")
+    return
+ }
+ if(args[0].len()>6){
+    FSU_PrivateChatMessage(player, "tag is too long")
+    return
+ }
+ string tagLower = args[0].tolower()
+ if( bannedWords.find(tagLower) != -1 )
+ {
+    FSU_PrivateChatMessage(player, "Tag contains a banned word")
+    return
+ }
+ playerTags[player.GetUID()] <- args[0]
+ NSSaveJSONFile( FILE_TAG, playerTags )
+ SetPlayerTag(player,args[0])
+ FSU_PrivateChatMessage(player, "Tag successfully set")
 }
 
 entity function GetEntityFromUID( string UID )
