@@ -128,7 +128,7 @@ void function FSGG_Init() {
 	command.m_Description = "Set the tag of a user"
 	command.m_Group = "SGG"
 	command.m_Abbreviations = []
-	command.PlayerCanUse = FSA_IsAdmin
+	command.PlayerCanUse = null
 	command.Callback = FSGG_CommandCallback_SetTag
 	FSCC_RegisterCommand( "SetTag", command )
 
