@@ -47,6 +47,18 @@ hardmodeInfo extremeMode = {
   ...
 }
 
+hardmodeInfo function FSGG_CopyHardmodeInfo( hardmodeInfo source )
+{
+  hardmodeInfo copy = {...}
+  copy.isInHardmode = source.isInHardmode
+  copy.health = source.health
+  copy.killsPerGun = source.killsPerGun
+  copy.reduceScoreOnDeath = source.reduceScoreOnDeath
+  copy.infoMessage = source.infoMessage
+  copy.hardmodeKills = source.hardmodeKills
+  return copy
+}
+
 #if FSCC_ENABLED && FSU_ENABLED
 
 void function FSGG_Init() {
@@ -267,16 +279,16 @@ void function FSCC_CommandCallback_Hardmode (entity player, array < string > arg
     return
   }
   if(args[0]=="light"||args[0]=="Light"||args[0]=="LIGHT"||args[0]=="1"){
-    PlayerInHardMode[player.GetPlayerName()] = lightMode
+    PlayerInHardMode[player.GetPlayerName()] = FSGG_CopyHardmodeInfo(lightMode)
   }
   if(args[0]=="medium"||args[0]=="Medium"||args[0]=="MEDIUM"||args[0]=="2"){
-    PlayerInHardMode[player.GetPlayerName()] = mediumMode
+    PlayerInHardMode[player.GetPlayerName()] = FSGG_CopyHardmodeInfo(mediumMode)
   }
   if(args[0]=="extreme"||args[0]=="Extreme"||args[0]=="EXTREME"||args[0]=="3"){
-    PlayerInHardMode[player.GetPlayerName()] = extremeMode
+    PlayerInHardMode[player.GetPlayerName()] = FSGG_CopyHardmodeInfo(extremeMode)
   }
   if(args[0]=="off"||args[0]=="Off"||args[0]=="OFF"||args[0]=="-1"){
-    PlayerInHardMode[player.GetPlayerName()] = standart
+    PlayerInHardMode[player.GetPlayerName()] = FSGG_CopyHardmodeInfo(standart)
   }
 
     if(args[0] == "custom" || args[0] == "Custom"|| args[0] == "CUSTOM"){
